@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" font-family="sans-serif" font-size="12">
+<rect width="720" height="470" fill="#ffffff"/>
+<text x="70" y="24" font-size="15" font-weight="bold">Haystack, lexical gap</text>
+<line x1="70.0" y1="410.0" x2="70.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="410.0" x2="470.0" y2="410.0" stroke="#eeeeee"/>
+<text x="70.0" y="426.0" text-anchor="middle">0%</text>
+<text x="62.0" y="414.0" text-anchor="end">0%</text>
+<line x1="110.0" y1="410.0" x2="110.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="373.0" x2="470.0" y2="373.0" stroke="#eeeeee"/>
+<text x="110.0" y="426.0" text-anchor="middle">10%</text>
+<text x="62.0" y="377.0" text-anchor="end">10%</text>
+<line x1="150.0" y1="410.0" x2="150.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="336.0" x2="470.0" y2="336.0" stroke="#eeeeee"/>
+<text x="150.0" y="426.0" text-anchor="middle">20%</text>
+<text x="62.0" y="340.0" text-anchor="end">20%</text>
+<line x1="190.0" y1="410.0" x2="190.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="299.0" x2="470.0" y2="299.0" stroke="#eeeeee"/>
+<text x="190.0" y="426.0" text-anchor="middle">30%</text>
+<text x="62.0" y="303.0" text-anchor="end">30%</text>
+<line x1="230.0" y1="410.0" x2="230.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="262.0" x2="470.0" y2="262.0" stroke="#eeeeee"/>
+<text x="230.0" y="426.0" text-anchor="middle">40%</text>
+<text x="62.0" y="266.0" text-anchor="end">40%</text>
+<line x1="270.0" y1="410.0" x2="270.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="225.0" x2="470.0" y2="225.0" stroke="#eeeeee"/>
+<text x="270.0" y="426.0" text-anchor="middle">50%</text>
+<text x="62.0" y="229.0" text-anchor="end">50%</text>
+<line x1="310.0" y1="410.0" x2="310.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="188.0" x2="470.0" y2="188.0" stroke="#eeeeee"/>
+<text x="310.0" y="426.0" text-anchor="middle">60%</text>
+<text x="62.0" y="192.0" text-anchor="end">60%</text>
+<line x1="350.0" y1="410.0" x2="350.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="151.0" x2="470.0" y2="151.0" stroke="#eeeeee"/>
+<text x="350.0" y="426.0" text-anchor="middle">70%</text>
+<text x="62.0" y="155.0" text-anchor="end">70%</text>
+<line x1="390.0" y1="410.0" x2="390.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="114.0" x2="470.0" y2="114.0" stroke="#eeeeee"/>
+<text x="390.0" y="426.0" text-anchor="middle">80%</text>
+<text x="62.0" y="118.0" text-anchor="end">80%</text>
+<line x1="430.0" y1="410.0" x2="430.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="77.0" x2="470.0" y2="77.0" stroke="#eeeeee"/>
+<text x="430.0" y="426.0" text-anchor="middle">90%</text>
+<text x="62.0" y="81.0" text-anchor="end">90%</text>
+<line x1="470.0" y1="410.0" x2="470.0" y2="40.0" stroke="#eeeeee"/>
+<line x1="70.0" y1="40.0" x2="470.0" y2="40.0" stroke="#eeeeee"/>
+<text x="470.0" y="426.0" text-anchor="middle">100%</text>
+<text x="62.0" y="44.0" text-anchor="end">100%</text>
+<rect x="70.0" y="40.0" width="400.0" height="370.0" fill="none" stroke="#333333"/>
+<text x="270.0" y="452" text-anchor="middle">token cut (cl100k_base, mean over cases)</text>
+<text transform="translate(18 225.0) rotate(-90)" text-anchor="middle">cases with all evidence kept</text>
+<polyline points="179.2,110.3 230.1,142.4 348.0,253.4" fill="none" stroke="#c2410c" stroke-width="2"/>
+<circle cx="179.2" cy="110.3" r="4" fill="#c2410c"/>
+<text x="185.2" y="104.3" font-size="10" fill="#c2410c">conservative</text>
+<circle cx="230.1" cy="142.4" r="4" fill="#c2410c"/>
+<text x="236.1" y="136.4" font-size="10" fill="#c2410c">balanced</text>
+<circle cx="348.0" cy="253.4" r="4" fill="#c2410c"/>
+<text x="354.0" y="247.4" font-size="10" fill="#c2410c">aggressive</text>
+<line x1="485" y1="50" x2="509" y2="50" stroke="#c2410c" stroke-width="2"/>
+<text x="515" y="54" font-size="11">trim-1 Compress (named points)</text>
+<polyline points="274.5,195.4 337.3,239.8 378.1,281.7 410.0,323.7" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="274.5" cy="195.4" r="4" fill="#1d4ed8"/>
+<text x="280.5" y="189.4" font-size="10" fill="#1d4ed8">conservative</text>
+<circle cx="337.3" cy="239.8" r="4" fill="#1d4ed8"/>
+<text x="343.3" y="233.8" font-size="10" fill="#1d4ed8">balanced</text>
+<circle cx="378.1" cy="281.7" r="4" fill="#1d4ed8"/>
+<text x="384.1" y="275.7" font-size="10" fill="#1d4ed8">aggressive</text>
+<circle cx="410.0" cy="323.7" r="4" fill="#1d4ed8"/>
+<text x="416.0" y="317.7" font-size="10" fill="#1d4ed8">max</text>
+<line x1="485" y1="70" x2="509" y2="70" stroke="#1d4ed8" stroke-width="2"/>
+<text x="515" y="74" font-size="11">trim-2 Compress (named points)</text>
+<polyline points="264.8,247.2 342.8,297.8 381.8,317.5 422.0,332.3 444.3,334.8 459.3,338.5" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="485" y1="90" x2="509" y2="90" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="515" y="94" font-size="11">BM25 lines, fixed budgets</text>
+<polyline points="233.8,132.5 326.7,207.7 374.2,248.4 420.3,292.8 444.4,322.4 459.6,352.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="485" y1="110" x2="509" y2="110" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="515" y="114" font-size="11">trim-1 scores, fixed budgets</text>
+<polyline points="227.9,185.5 319.5,243.5 367.2,273.1 417.1,306.4 443.0,332.3 459.0,364.4" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="485" y1="130" x2="509" y2="130" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="515" y="134" font-size="11">trim-2 scores, fixed budgets</text>
+</svg>
