@@ -112,8 +112,41 @@ def paired(suite, rows):
             "d_token_cut_both": est([(r["cluster"], cut(r, r["m"][b]) - cut(r, r["m"][a]), 1) for r in both], f"{suite}:{key}:dcutb"),
             "only_trim2_kept": sum(passed(r["m"][b]) and not passed(r["m"][a]) for r in both),
             "only_trim1_kept": sum(passed(r["m"][a]) and not passed(r["m"][b]) for r in both),
+            "trim1_kept_both": est([(r["cluster"], passed(r["m"][a]), 1) for r in both], f"{suite}:{key}:ka"),
+            "trim2_kept_both": est([(r["cluster"], passed(r["m"][b]), 1) for r in both], f"{suite}:{key}:kb"),
+            "trim1_cut_both": r4(sum(cut(r, r["m"][a]) for r in both) / len(both)) if both else None,
+            "trim2_cut_both": r4(sum(cut(r, r["m"][b]) for r in both) / len(both)) if both else None,
+            "trim1_unchanged": sum(r["m"][a]["u"] for r in rows),
+            "trim2_unchanged": sum(r["m"][b]["u"] for r in rows),
+            "one_hop_cases_both": sum(1 for r in both if r["evidence"] and max((e["hop"] or 0) for e in r["evidence"]) == 1),
         }
     return out
+
+
+HEADLINE = [
+    ("hotpotqa", "balanced", "balanced", "HotpotQA, 8k-32k tokens"),
+    ("musique", "balanced", "balanced", "MuSiQue, 8k-32k tokens"),
+    ("musique", "aggressive", "aggressive", "MuSiQue, closest cuts"),
+    ("haystack_gap", "balanced", "balanced", "Haystack, later hops share no query word"),
+    ("haystack_control", "balanced", "balanced", "Haystack control, every hop names the query entity"),
+]
+
+
+def md_headline(summary):
+    lines = [
+        "| Suite | Point | Compressed by both | trim-1 kept | trim-2 kept | Δ kept | trim-1 cut | trim-2 cut | Δ cut | Unchanged, trim-1 / trim-2 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for suite, p1, p2, title in HEADLINE:
+        r = summary["suites"][suite]["paired"][f"trim2/{p2} vs trim1/{p1}"]
+        n = summary["suites"][suite]["describe"]["cases"]
+        lines.append(
+            f"| {title} | `{p1}` | {r['both_compressed']} of {n} | {pct(r['trim1_kept_both'], ci=False)}% | "
+            f"{pct(r['trim2_kept_both'], ci=False)}% | {pct(r['d_evidence_kept_both'], True)} | "
+            f"{100 * r['trim1_cut_both']:.1f}% | {100 * r['trim2_cut_both']:.1f}% | {pct(r['d_token_cut_both'], True)} | "
+            f"{r['trim1_unchanged']} / {r['trim2_unchanged']} |"
+        )
+    return lines
 
 
 def equal_budget(suite, rows):
@@ -261,7 +294,102 @@ def gap_vs_control(gap, ctrl, tag):
             "both_compressed": len(both),
             "d_gap_minus_control_both": est([(r["cluster"], passed(r["m"][name]) - passed(c_by[r["id"]]["m"][name]), 1) for r in both], f"gc:{tag}:{name}:db"),
         }
+    # Common case set: cases that both versions compressed in both variants,
+    # so the two versions are compared on the same cases and ceilings.
+    for p in T1:
+        a, b = f"trim1/{p}", f"trim2/{p}"
+        four = [r for r in multi if not any(x["m"][n]["u"] for x in (r, c_by[r["id"]]) for n in (a, b))]
+        res = {"cases": len(four)}
+        for v, n in (("trim1", a), ("trim2", b)):
+            res[v] = {
+                "control_kept": est([(r["cluster"], passed(c_by[r["id"]]["m"][n]), 1) for r in four], f"gc:{tag}:common:{p}:{v}:c"),
+                "gap_kept": est([(r["cluster"], passed(r["m"][n]), 1) for r in four], f"gc:{tag}:common:{p}:{v}:g"),
+                "d": est([(r["cluster"], passed(r["m"][n]) - passed(c_by[r["id"]]["m"][n]), 1) for r in four], f"gc:{tag}:common:{p}:{v}:d"),
+            }
+        out[f"common/{p}"] = res
     return out
+
+
+def md_gc_common(res):
+    lines = ["| Point | Common cases | trim-1 control → gap | trim-1 Δ | trim-2 control → gap | trim-2 Δ |", "|---|---:|---:|---:|---:|---:|"]
+    for k, r in res.items():
+        if not k.startswith("common/"):
+            continue
+        a, b = r["trim1"], r["trim2"]
+        lines.append(f"| {k.split('/')[1]} | {r['cases']} | {pct(a['control_kept'], ci=False)}% → {pct(a['gap_kept'], ci=False)}% | "
+                     f"{pct(a['d'], True)} | {pct(b['control_kept'], ci=False)}% → {pct(b['gap_kept'], ci=False)}% | {pct(b['d'], True)} |")
+    return lines
+
+
+def log_levels(rows):
+    """Share of log lines kept per level, over log cases each method compressed."""
+    logs = [r for r in rows if "log" in r]
+    if not logs:
+        return None
+    out = {}
+    for name in TRIM:
+        comp = [r for r in logs if not r["m"][name]["u"]]
+        res = {"cases": len(comp), "of": len(logs)}
+        for lv in ("ERROR", "WARN", "INFO", "DEBUG"):
+            tot = sum(r["log"]["levels"][lv]["lines"] for r in comp)
+            kept = sum(r["log"]["levels"][lv]["kept"][name] for r in comp)
+            res[lv] = r4(kept / tot) if tot else None
+        out[name] = res
+    warn = sum(r["log"]["warn_lines"] for r in logs)
+    out["warn_rare_template_share"] = r4(sum(r["log"]["warn_rare_template"] for r in logs) / warn) if warn else None
+    return out
+
+
+def md_levels(res):
+    lines = ["| Method | Log cases compressed | ERROR kept | WARN kept | INFO kept | DEBUG kept |", "|---|---:|---:|---:|---:|---:|"]
+    for name in TRIM:
+        r = res[name]
+        cells = [("n/a" if r[lv] is None else f"{100 * r[lv]:.1f}%") for lv in ("ERROR", "WARN", "INFO", "DEBUG")]
+        lines.append(f"| {name} | {r['cases']} of {r['of']} | " + " | ".join(cells) + " |")
+    lines += ["", f"WARN lines whose trim-2 `template()` (Python port in metrics.py) occurs at most twice in their case: "
+              f"{100 * res['warn_rare_template_share']:.1f}%. trim-2's semantic adjustment raises such rare WARN lines to a score floor "
+              "in log-shaped contexts. Entity names are words, which `template()` keeps, so most synthetic WARN lines count as rare."]
+    return lines
+
+
+def misses(rows, a="trim1/balanced", b="trim2/balanced"):
+    """Cases both compressed where trim-1 kept every evidence line and trim-2
+    did not: count by format and by which hops trim-2 dropped."""
+    sel = [r for r in rows if not r["m"][a]["u"] and not r["m"][b]["u"] and passed(r["m"][a]) and not passed(r["m"][b])]
+    by_fmt, by_hop = {}, {}
+    for r in sel:
+        f = r["meta"].get("format", "")
+        by_fmt[f] = by_fmt.get(f, 0) + 1
+        for k, e in zip(r["m"][b]["k"], r["evidence"]):
+            if k == "0":
+                key = f"{f}/hop{e['hop']}"
+                by_hop[key] = by_hop.get(key, 0) + 1
+    return {"cases": len(sel), "by_format": dict(sorted(by_fmt.items())), "dropped_lines_by_format_hop": dict(sorted(by_hop.items()))}
+
+
+DECOY_BINS = ((0, 4), (5, 8), (9, 12))
+
+
+def by_decoys(suite, rows):
+    """Evidence kept (all cases) by the number of filler lines naming E0."""
+    if "decoys" not in rows[0]["meta"]:
+        return None
+    out = {}
+    for name in TRIM:
+        res = {}
+        for lo, hi in DECOY_BINS:
+            sel = [r for r in rows if lo <= r["meta"]["decoys"] <= hi]
+            res[f"{lo}-{hi}"] = est([(r["cluster"], passed(r["m"][name]), 1) for r in sel], f"{suite}:decoys:{name}:{lo}")
+        out[name] = res
+    return out
+
+
+def md_decoys(res):
+    bins = [f"{lo}-{hi}" for lo, hi in DECOY_BINS]
+    lines = ["| Method | " + " | ".join(f"{b} decoys" for b in bins) + " |", "|---|" + "---:|" * len(bins)]
+    for name, r in res.items():
+        lines.append(f"| {name} | " + " | ".join(f"{pct(r[b], ci=False)}% (n={r[b]['n']})" for b in bins) + " |")
+    return lines
 
 
 def by_format(rows):
@@ -411,6 +539,8 @@ def md_gc(res):
         "|---|---:|---:|---:|---:|---:|",
     ]
     for name, r in res.items():
+        if name.startswith("common/"):
+            continue
         lines.append(
             f"| {name} | {pct(r['control_kept'])} | {pct(r['gap_kept'])} | {pct(r['d_gap_minus_control'], True)} | "
             f"{r['both_compressed']} | {pct(r['d_gap_minus_control_both'], True)} |"
@@ -475,6 +605,24 @@ def curve_svg(suite, res_main, res_eq):
     return svg.line_chart(SUITE_TITLE[suite], "token cut (cl100k_base, mean over cases)", "cases with all evidence kept", series)
 
 
+README = "README.md"
+START, END = "<!-- headline:start (generated by trimbench.report) -->", "<!-- headline:end -->"
+
+
+def update_readme(head):
+    """Replace the generated headline block in README.md, if present."""
+    if not os.path.exists(README):
+        return
+    with open(README, encoding="utf-8") as f:
+        text_ = f.read()
+    if START not in text_ or END not in text_:
+        return
+    a, b = text_.index(START) + len(START), text_.index(END)
+    text_ = text_[:a] + "\n" + "\n".join(head) + "\n" + text_[b:]
+    with open(README, "w", encoding="utf-8") as f:
+        f.write(text_)
+
+
 def main() -> None:
     data = {s: load(s) for s in SUITES}
     summary: dict = {"commits": COMMITS, "suites": {}}
@@ -537,6 +685,17 @@ def main() -> None:
         md += ["", "### By lexical overlap with the query", "", "Evidence lines kept, over cases the method compressed.", ""] + md_overlap(s["by_overlap"])
         if suite.startswith("haystack"):
             md += ["", "### By carrier format", ""] + md_format(s["by_format"])
+            lv = log_levels(rows)
+            s["log_levels"] = lv
+            md += ["", "### Log lines kept by level", "", "Over the log cases each method compressed (all lines, not only evidence).", ""] + md_levels(lv)
+            dc = by_decoys(suite, rows)
+            s["by_decoys"] = dc
+            md += ["", "### By number of decoys", "", "All-hops-kept rate (all cases) by the number of filler lines that name the query's entity E0.", ""] + md_decoys(dc)
+            s["misses_trim2_vs_trim1_balanced"] = misses(rows)
+            mm = s["misses_trim2_vs_trim1_balanced"]
+            md += ["", f"Cases both compressed at `balanced` where trim-1 kept every hop and trim-2 did not: {mm['cases']}. "
+                   f"By format: {', '.join(f'{k} {v}' for k, v in mm['by_format'].items()) or 'none'}. "
+                   f"Dropped hop lines by format and hop: {', '.join(f'{k} {v}' for k, v in mm['dropped_lines_by_format_hop'].items()) or 'none'}."]
         with open(os.path.join(RESULTS, f"curve_{suite}.svg"), "w", encoding="utf-8") as f:
             f.write(curve_svg(suite, s["main"], s["equal_budget"]))
         md += ["", f"![evidence kept vs token cut](curve_{suite}.svg)"]
@@ -547,7 +706,18 @@ def main() -> None:
         md += ["", f"## Lexical gap vs control (paired, 2- and 3-hop cases, `{g}` vs `{c}`)", "",
                "Same filler, same positions, same entities; only the hop 2 and hop 3 lines differ. "
                "A negative Δ is the cost of the later hops sharing no word with the query.", ""] + md_gc(gc)
+        md += ["", "Same comparison on the common set: cases both versions compressed in both variants. "
+               "A version that loses more on the control has less room to drop on the gap.", ""] + md_gc_common(gc)
     md += ["", "## Fail-closed cases", ""] + md_fail(reasons)
+    head = md_headline(summary)
+    md[md.index("## Suites"):md.index("## Suites")] = [
+        "## Headline", "",
+        "Same cases for both versions: cases each version compressed at the point named. Kept is the share of those cases "
+        "with every evidence line kept; cut is the mean cl100k_base token cut on those cases. Δ is trim-2 minus trim-1 in "
+        "points. The last column counts cases each version returned unchanged (of all cases).", ""] + head + [""]
+    with open(os.path.join(RESULTS, "headline.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(head) + "\n")
+    update_readme(head)
     lat = latency()
     summary["latency"] = lat
     md += ["", "## Latency", ""] + md_latency(lat)
@@ -556,7 +726,7 @@ def main() -> None:
     with open(os.path.join(RESULTS, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, sort_keys=True)
         f.write("\n")
-    print("wrote results/REPORT.md, results/summary.json, results/curve_*.svg")
+    print("wrote results/REPORT.md, results/summary.json, results/headline.md, results/curve_*.svg")
 
 
 if __name__ == "__main__":

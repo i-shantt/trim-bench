@@ -25,4 +25,4 @@ jobs:
       - name: make check
         run: make check PY=python
       - name: Results are up to date
-        run: git diff --exit-code -- results
+        run: git diff --exit-code -- results README.md

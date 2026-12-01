@@ -81,3 +81,33 @@ class ReportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtrasTest(unittest.TestCase):
+    def test_trim2_template_port(self):
+        self.assertEqual(metrics.trim2_template("2026-03-04T10:22:31.400Z WARN job blob-indexer-80 on ap-75"),
+                         "0-0-0t0z warn job blob-indexer-0 on ap-0")
+        self.assertEqual(metrics.trim2_template("deadbeef12 cafe K5995e"), "0 cafe k0")
+
+    def test_log_stats(self):
+        lines = ["t0 WARN a x", "t1 WARN a x", "t2 WARN b y", "t3 INFO z"]
+        st = metrics.log_stats(lines, {"m": [True, False, True, False]})
+        self.assertEqual(st["levels"]["WARN"], {"lines": 3, "kept": {"m": 2}})
+        self.assertEqual(st["warn_lines"], 3)
+        self.assertEqual(st["warn_rare_template"], 3)  # digits collapse: "t0 warn a x" twice, "t0 warn b y" once
+
+    def test_update_readme_block(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "README.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(f"a\n{report.START}\nold\n{report.END}\nb\n")
+            old = report.README
+            report.README = path
+            try:
+                report.update_readme(["| x |"])
+            finally:
+                report.README = old
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), f"a\n{report.START}\n| x |\n{report.END}\nb\n")

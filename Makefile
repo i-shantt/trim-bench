@@ -75,7 +75,7 @@ latency: trim
 bench: suites runs scores metrics latency report
 
 # Re-run both builds and confirm the outputs match results/raw/runs byte for byte.
-verify-runs: trim
+verify-runs: trim suites
 	rm -rf cache/verify
 	$(PY) -I -m trimbench.run --out-dir cache/verify
 	for f in results/raw/runs/*.jsonl.gz; do cmp $$f cache/verify/$$(basename $$f) || exit 1; done
