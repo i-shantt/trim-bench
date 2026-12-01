@@ -48,22 +48,22 @@
 <rect x="70.0" y="40.0" width="400.0" height="370.0" fill="none" stroke="#333333"/>
 <text x="270.0" y="452" text-anchor="middle">token cut (cl100k_base, mean over cases)</text>
 <text transform="translate(18 225.0) rotate(-90)" text-anchor="middle">cases with all evidence kept</text>
-<polyline points="164.7,94.3 214.2,141.1 319.0,253.4" fill="none" stroke="#c2410c" stroke-width="2"/>
+<polyline points="164.7,94.3 214.2,141.1 319.0,254.6" fill="none" stroke="#c2410c" stroke-width="2"/>
 <circle cx="164.7" cy="94.3" r="4" fill="#c2410c"/>
 <text x="170.7" y="88.3" font-size="10" fill="#c2410c">conservative</text>
 <circle cx="214.2" cy="141.1" r="4" fill="#c2410c"/>
 <text x="220.2" y="135.1" font-size="10" fill="#c2410c">balanced</text>
-<circle cx="319.0" cy="253.4" r="4" fill="#c2410c"/>
-<text x="325.0" y="247.4" font-size="10" fill="#c2410c">aggressive</text>
+<circle cx="319.0" cy="254.6" r="4" fill="#c2410c"/>
+<text x="325.0" y="248.6" font-size="10" fill="#c2410c">aggressive</text>
 <line x1="485" y1="50" x2="509" y2="50" stroke="#c2410c" stroke-width="2"/>
 <text x="515" y="54" font-size="11">trim-1 Compress (named points)</text>
-<polyline points="278.0,218.8 328.6,258.3 364.0,294.1 390.3,333.5" fill="none" stroke="#1d4ed8" stroke-width="2"/>
-<circle cx="278.0" cy="218.8" r="4" fill="#1d4ed8"/>
-<text x="284.0" y="212.8" font-size="10" fill="#1d4ed8">conservative</text>
-<circle cx="328.6" cy="258.3" r="4" fill="#1d4ed8"/>
-<text x="334.6" y="252.3" font-size="10" fill="#1d4ed8">balanced</text>
-<circle cx="364.0" cy="294.1" r="4" fill="#1d4ed8"/>
-<text x="370.0" y="288.1" font-size="10" fill="#1d4ed8">aggressive</text>
+<polyline points="278.0,220.1 328.6,259.5 363.9,295.3 390.3,333.5" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="278.0" cy="220.1" r="4" fill="#1d4ed8"/>
+<text x="284.0" y="214.1" font-size="10" fill="#1d4ed8">conservative</text>
+<circle cx="328.6" cy="259.5" r="4" fill="#1d4ed8"/>
+<text x="334.6" y="253.5" font-size="10" fill="#1d4ed8">balanced</text>
+<circle cx="363.9" cy="295.3" r="4" fill="#1d4ed8"/>
+<text x="369.9" y="289.3" font-size="10" fill="#1d4ed8">aggressive</text>
 <circle cx="390.3" cy="333.5" r="4" fill="#1d4ed8"/>
 <text x="396.3" y="327.5" font-size="10" fill="#1d4ed8">max</text>
 <line x1="485" y1="70" x2="509" y2="70" stroke="#1d4ed8" stroke-width="2"/>
@@ -74,7 +74,7 @@
 <polyline points="235.9,169.5 328.2,239.8 373.9,276.8 420.4,308.9 444.4,329.8 459.6,358.2" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="110" x2="509" y2="110" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="114" font-size="11">trim-1 scores, fixed budgets</text>
-<polyline points="228.8,185.5 321.0,246.0 368.9,274.3 418.3,326.1 443.6,358.2 459.2,389.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="228.8,186.8 321.0,246.0 368.9,274.3 418.3,326.1 443.6,358.2 459.2,389.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="130" x2="509" y2="130" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="134" font-size="11">trim-2 scores, fixed budgets</text>
 </svg>

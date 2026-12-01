@@ -48,33 +48,33 @@
 <rect x="70.0" y="40.0" width="400.0" height="370.0" fill="none" stroke="#333333"/>
 <text x="270.0" y="452" text-anchor="middle">token cut (cl100k_base, mean over cases)</text>
 <text transform="translate(18 225.0) rotate(-90)" text-anchor="middle">cases with all evidence kept</text>
-<polyline points="179.2,110.3 230.1,142.4 348.0,253.4" fill="none" stroke="#c2410c" stroke-width="2"/>
-<circle cx="179.2" cy="110.3" r="4" fill="#c2410c"/>
-<text x="185.2" y="104.3" font-size="10" fill="#c2410c">conservative</text>
-<circle cx="230.1" cy="142.4" r="4" fill="#c2410c"/>
-<text x="236.1" y="136.4" font-size="10" fill="#c2410c">balanced</text>
+<polyline points="179.3,110.3 230.3,142.4 348.0,253.4" fill="none" stroke="#c2410c" stroke-width="2"/>
+<circle cx="179.3" cy="110.3" r="4" fill="#c2410c"/>
+<text x="185.3" y="104.3" font-size="10" fill="#c2410c">conservative</text>
+<circle cx="230.3" cy="142.4" r="4" fill="#c2410c"/>
+<text x="236.3" y="136.4" font-size="10" fill="#c2410c">balanced</text>
 <circle cx="348.0" cy="253.4" r="4" fill="#c2410c"/>
 <text x="354.0" y="247.4" font-size="10" fill="#c2410c">aggressive</text>
 <line x1="485" y1="50" x2="509" y2="50" stroke="#c2410c" stroke-width="2"/>
 <text x="515" y="54" font-size="11">trim-1 Compress (named points)</text>
-<polyline points="274.5,195.4 337.3,239.8 378.1,281.7 410.0,323.7" fill="none" stroke="#1d4ed8" stroke-width="2"/>
-<circle cx="274.5" cy="195.4" r="4" fill="#1d4ed8"/>
-<text x="280.5" y="189.4" font-size="10" fill="#1d4ed8">conservative</text>
-<circle cx="337.3" cy="239.8" r="4" fill="#1d4ed8"/>
-<text x="343.3" y="233.8" font-size="10" fill="#1d4ed8">balanced</text>
-<circle cx="378.1" cy="281.7" r="4" fill="#1d4ed8"/>
-<text x="384.1" y="275.7" font-size="10" fill="#1d4ed8">aggressive</text>
-<circle cx="410.0" cy="323.7" r="4" fill="#1d4ed8"/>
-<text x="416.0" y="317.7" font-size="10" fill="#1d4ed8">max</text>
+<polyline points="274.6,195.4 337.5,238.6 378.2,281.7 410.1,323.7" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="274.6" cy="195.4" r="4" fill="#1d4ed8"/>
+<text x="280.6" y="189.4" font-size="10" fill="#1d4ed8">conservative</text>
+<circle cx="337.5" cy="238.6" r="4" fill="#1d4ed8"/>
+<text x="343.5" y="232.6" font-size="10" fill="#1d4ed8">balanced</text>
+<circle cx="378.2" cy="281.7" r="4" fill="#1d4ed8"/>
+<text x="384.2" y="275.7" font-size="10" fill="#1d4ed8">aggressive</text>
+<circle cx="410.1" cy="323.7" r="4" fill="#1d4ed8"/>
+<text x="416.1" y="317.7" font-size="10" fill="#1d4ed8">max</text>
 <line x1="485" y1="70" x2="509" y2="70" stroke="#1d4ed8" stroke-width="2"/>
 <text x="515" y="74" font-size="11">trim-2 Compress (named points)</text>
-<polyline points="264.8,247.2 342.8,297.8 381.8,317.5 422.0,332.3 444.3,334.8 459.3,338.5" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="264.8,247.2 342.8,296.5 381.8,316.3 422.0,332.3 444.3,334.8 459.3,338.5" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="90" x2="509" y2="90" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="94" font-size="11">BM25 lines, fixed budgets</text>
-<polyline points="233.8,132.5 326.7,207.7 374.2,248.4 420.3,292.8 444.4,322.4 459.6,352.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="233.8,132.5 326.7,209.0 374.2,249.7 420.3,292.8 444.4,323.7 459.6,352.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="110" x2="509" y2="110" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="114" font-size="11">trim-1 scores, fixed budgets</text>
-<polyline points="227.9,185.5 319.5,243.5 367.2,273.1 417.1,306.4 443.0,332.3 459.0,364.4" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="227.9,185.5 319.5,244.7 367.3,273.1 417.1,305.2 443.0,332.3 459.0,364.4" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="130" x2="509" y2="130" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="134" font-size="11">trim-2 scores, fixed budgets</text>
 </svg>

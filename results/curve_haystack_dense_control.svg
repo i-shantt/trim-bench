@@ -74,7 +74,7 @@
 <polyline points="235.7,40.0 327.1,40.0 373.3,41.2 420.2,44.9 444.6,69.6 459.8,146.1" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="110" x2="509" y2="110" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="114" font-size="11">trim-1 scores, fixed budgets</text>
-<polyline points="229.0,41.2 321.5,56.0 369.3,69.6 418.5,123.9 443.8,221.3 459.3,332.3" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="229.0,41.2 321.5,56.0 369.3,69.6 418.5,123.9 443.8,222.5 459.3,333.5" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="485" y1="130" x2="509" y2="130" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="515" y="134" font-size="11">trim-2 scores, fixed budgets</text>
 </svg>
