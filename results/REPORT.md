@@ -121,6 +121,26 @@ Share of evidence lines kept, by hop position, over cases the method compressed.
 | trim2/max | 86.8 [83.2, 90.2] | 34.9 [29.5, 40.3] | 30.2 [23.8, 37.2] | 40.3 [27.4, 53.2] | 66.4 [61.0, 71.5] |
 | trim2/smart_max | 86.8 [83.2, 90.1] | 34.9 [29.5, 40.3] | 30.2 [23.3, 37.2] | 40.3 [29.0, 51.6] | 66.4 [60.7, 71.9] |
 
+### By hop, paired
+
+Evidence lines kept by hop, on cases both versions compressed at the same point name. Δ is trim-2 minus trim-1 in points.
+
+| Point | Cases | Hop 1: trim-1 / trim-2 / Δ | Hop 2: trim-1 / trim-2 / Δ | Hop 3: trim-1 / trim-2 / Δ | Hop 4: trim-1 / trim-2 / Δ |
+|---|---:|---:|---:|---:|---:|
+| conservative | 285 | 98.8 / 95.9 / -2.9 [-4.9, -0.9] | 83.5 / 56.8 / -26.7 [-32.6, -20.7] | 86.1 / 55.1 / -30.9 [-37.6, -23.6] | 79.7 / 62.7 / -17.0 [-27.1, -8.5] |
+| balanced | 295 | 96.6 / 91.0 / -5.6 [-8.4, -3.1] | 71.9 / 46.4 / -25.4 [-31.5, -19.7] | 76.7 / 45.4 / -31.4 [-39.0, -23.8] | 75.8 / 51.6 / -24.2 [-35.5, -14.5] |
+| aggressive | 295 | 92.4 / 88.7 / -3.7 [-6.4, -1.1] | 42.4 / 41.4 / -1.0 [-6.8, +4.4] | 46.5 / 38.4 / -8.1 [-15.7, -0.6] | 40.3 / 46.8 / +6.5 [-6.5, +19.4] |
+
+### Where evidence lines rank, by hop
+
+Rank of each evidence line among all lines of its case under each scorer, over all cases. Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, so a line tied with most of the context sits near 50%).
+
+| Scorer | Hop 1: in top 5% / median rank | Hop 2: in top 5% / median rank | Hop 3: in top 5% / median rank | Hop 4: in top 5% / median rank |
+|---|---:|---:|---:|---:|
+| BM25 | 86.1 [82.2, 89.8] / 1.1% | 51.0 [45.3, 56.7] / 4.9% | 61.6 [54.2, 68.9] / 3.4% | 66.7 [54.0, 77.8] / 2.7% |
+| trim-1 `Score` | 94.4 [91.9, 96.7] / 0.0% | 69.3 [64.0, 74.3] / 2.6% | 71.8 [64.4, 78.0] / 1.8% | 69.8 [58.7, 81.0] / 2.0% |
+| trim-2 `Score` | 95.3 [93.0, 97.4] / 0.0% | 68.3 [62.7, 73.7] / 2.8% | 70.6 [63.8, 76.8] / 2.2% | 73.0 [61.9, 84.1] / 1.8% |
+
 ### By lexical overlap with the query
 
 Evidence lines kept, over cases the method compressed.
@@ -189,6 +209,34 @@ Share of evidence lines kept, by hop position, over cases the method compressed.
 | trim2/aggressive | 87.0 [76.3, 95.0] | 35.0 [19.6, 52.9] | 12.5 [5.0, 22.5] | 65.4 [53.8, 76.2] |
 | trim2/max | 68.0 [52.3, 82.3] | 23.8 [9.6, 37.9] | 8.3 [2.5, 17.5] | 55.8 [42.9, 67.9] |
 | trim2/smart_max | 67.9 [52.5, 82.6] | 30.8 [12.9, 51.2] | 23.3 [10.0, 39.2] | 44.6 [31.7, 58.3] |
+
+### By hop, paired
+
+Evidence lines kept by hop, on cases both versions compressed at the same point name. Δ is trim-2 minus trim-1 in points.
+
+| Point | Cases | Hop 1: trim-1 / trim-2 / Δ | Hop 2: trim-1 / trim-2 / Δ | Hop 3: trim-1 / trim-2 / Δ |
+|---|---:|---:|---:|---:|
+| conservative | 132 | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 66.0 / 80.2 / +14.1 [-6.9, +34.3] | 44.6 / 53.6 / +8.9 [-21.3, +32.8] |
+| balanced | 182 | 100.0 / 98.9 / -1.1 [-4.0, +0.0] | 58.9 / 57.5 / -1.4 [-29.3, +21.7] | 30.0 / 37.1 / +7.1 [-22.9, +32.9] |
+| aggressive | 288 | 99.0 / 87.2 / -11.8 [-22.3, -3.7] | 34.6 / 33.8 / -0.9 [-23.4, +24.0] | 25.2 / 10.4 / -14.8 [-29.1, +0.0] |
+
+### Where evidence lines rank, by hop
+
+Rank of each evidence line among all lines of its case under each scorer, over all cases. Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, so a line tied with most of the context sits near 50%).
+
+| Scorer | Hop 1: in top 5% / median rank | Hop 2: in top 5% / median rank | Hop 3: in top 5% / median rank |
+|---|---:|---:|---:|
+| BM25 | 100.0 [100.0, 100.0] / 0.1% | 0.0 [0.0, 0.0] / 52.6% | 0.0 [0.0, 0.0] / 52.5% |
+| trim-1 `Score` | 93.7 [89.3, 97.0] / 0.8% | 16.2 [7.5, 26.7] / 20.7% | 5.0 [0.0, 12.5] / 33.7% |
+| trim-2 `Score` | 69.3 [54.3, 82.0] / 2.1% | 20.4 [9.6, 32.9] / 20.7% | 3.3 [0.0, 9.2] / 49.4% |
+
+Median rank by carrier format (lower is better):
+
+| Scorer | code hop 1 | code hop 2 | code hop 3 | jsonl hop 1 | jsonl hop 2 | jsonl hop 3 | log hop 1 | log hop 2 | log hop 3 | prose hop 1 | prose hop 2 | prose hop 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.1% | 52.6% | 52.5% | 0.5% | 50.8% | 50.9% | 0.0% | 58.1% | 58.1% | 0.0% | 51.1% | 51.1% |
+| trim-1 `Score` | 0.5% | 13.4% | 29.3% | 1.3% | 34.8% | 34.6% | 0.8% | 32.0% | 33.5% | 0.6% | 10.9% | 35.0% |
+| trim-2 `Score` | 2.2% | 7.2% | 29.8% | 1.3% | 40.0% | 88.4% | 1.2% | 19.3% | 55.3% | 5.8% | 27.1% | 63.4% |
 
 ### By lexical overlap with the query
 
@@ -272,6 +320,34 @@ Share of evidence lines kept, by hop position, over cases the method compressed.
 | trim2/max | 69.0 [53.7, 83.7] | 55.8 [38.8, 71.7] | 60.0 [41.7, 76.7] | 29.6 [16.2, 44.6] |
 | trim2/smart_max | 68.9 [54.0, 84.0] | 56.2 [40.4, 72.5] | 60.8 [42.5, 78.3] | 28.7 [15.4, 43.3] |
 
+### By hop, paired
+
+Evidence lines kept by hop, on cases both versions compressed at the same point name. Δ is trim-2 minus trim-1 in points.
+
+| Point | Cases | Hop 1: trim-1 / trim-2 / Δ | Hop 2: trim-1 / trim-2 / Δ | Hop 3: trim-1 / trim-2 / Δ |
+|---|---:|---:|---:|---:|
+| conservative | 149 | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 100.0 / 100.0 / +0.0 [+0.0, +0.0] |
+| balanced | 190 | 100.0 / 96.3 / -3.7 [-8.3, -0.5] | 100.0 / 96.8 / -3.2 [-8.5, +0.0] | 100.0 / 93.5 / -6.5 [-15.2, +0.0] |
+| aggressive | 293 | 99.0 / 86.0 / -13.0 [-23.1, -4.4] | 100.0 / 73.3 / -26.7 [-42.7, -11.8] | 100.0 / 71.8 / -28.2 [-45.3, -14.2] |
+
+### Where evidence lines rank, by hop
+
+Rank of each evidence line among all lines of its case under each scorer, over all cases. Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, so a line tied with most of the context sits near 50%).
+
+| Scorer | Hop 1: in top 5% / median rank | Hop 2: in top 5% / median rank | Hop 3: in top 5% / median rank |
+|---|---:|---:|---:|
+| BM25 | 100.0 [100.0, 100.0] / 0.1% | 100.0 [100.0, 100.0] / 0.1% | 100.0 [100.0, 100.0] / 0.0% |
+| trim-1 `Score` | 94.7 [91.0, 97.7] / 0.4% | 99.2 [97.9, 100.0] / 0.1% | 96.7 [90.8, 100.0] / 0.1% |
+| trim-2 `Score` | 78.3 [66.0, 88.7] / 1.3% | 79.2 [67.9, 88.8] / 1.2% | 71.7 [55.8, 86.7] / 1.4% |
+
+Median rank by carrier format (lower is better):
+
+| Scorer | code hop 1 | code hop 2 | code hop 3 | jsonl hop 1 | jsonl hop 2 | jsonl hop 3 | log hop 1 | log hop 2 | log hop 3 | prose hop 1 | prose hop 2 | prose hop 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.1% | 0.0% | 0.0% | 0.5% | 0.8% | 0.8% | 0.0% | 0.1% | 0.1% | 0.1% | 0.0% | 0.0% |
+| trim-1 `Score` | 0.3% | 0.1% | 0.1% | 1.4% | 0.7% | 2.8% | 0.5% | 0.6% | 0.1% | 0.1% | 0.0% | 0.0% |
+| trim-2 `Score` | 1.3% | 0.1% | 0.8% | 1.5% | 2.0% | 2.0% | 0.7% | 1.0% | 1.1% | 3.1% | 2.0% | 4.0% |
+
 ### By lexical overlap with the query
 
 Evidence lines kept, over cases the method compressed.
@@ -354,6 +430,34 @@ Share of evidence lines kept, by hop position, over cases the method compressed.
 | trim2/max | 68.7 [53.0, 82.7] | 21.7 [8.8, 35.0] | 7.5 [2.5, 13.3] | 60.0 [46.2, 73.3] |
 | trim2/smart_max | 68.3 [52.2, 82.8] | 30.4 [12.8, 50.6] | 21.7 [10.0, 35.0] | 47.7 [33.3, 62.5] |
 
+### By hop, paired
+
+Evidence lines kept by hop, on cases both versions compressed at the same point name. Δ is trim-2 minus trim-1 in points.
+
+| Point | Cases | Hop 1: trim-1 / trim-2 / Δ | Hop 2: trim-1 / trim-2 / Δ | Hop 3: trim-1 / trim-2 / Δ |
+|---|---:|---:|---:|---:|
+| conservative | 124 | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 71.6 / 84.2 / +12.6 [-5.1, +27.3] | 43.5 / 47.8 / +4.3 [-28.1, +33.9] |
+| balanced | 166 | 100.0 / 92.2 / -7.8 [-20.4, -0.5] | 50.4 / 57.9 / +7.5 [-19.8, +33.8] | 32.8 / 37.5 / +4.7 [-21.7, +30.4] |
+| aggressive | 272 | 98.9 / 80.9 / -18.0 [-33.3, -4.9] | 29.2 / 31.9 / +2.8 [-21.8, +28.7] | 27.8 / 12.0 / -15.7 [-33.7, +0.8] |
+
+### Where evidence lines rank, by hop
+
+Rank of each evidence line among all lines of its case under each scorer, over all cases. Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, so a line tied with most of the context sits near 50%).
+
+| Scorer | Hop 1: in top 5% / median rank | Hop 2: in top 5% / median rank | Hop 3: in top 5% / median rank |
+|---|---:|---:|---:|
+| BM25 | 100.0 [100.0, 100.0] / 0.1% | 0.0 [0.0, 0.0] / 53.2% | 0.0 [0.0, 0.0] / 53.1% |
+| trim-1 `Score` | 91.0 [84.0, 96.7] / 0.8% | 8.3 [2.1, 17.5] / 27.6% | 5.8 [1.7, 10.0] / 41.1% |
+| trim-2 `Score` | 70.0 [55.3, 82.7] / 2.6% | 14.2 [4.6, 25.0] / 21.8% | 5.8 [0.0, 14.2] / 51.3% |
+
+Median rank by carrier format (lower is better):
+
+| Scorer | code hop 1 | code hop 2 | code hop 3 | jsonl hop 1 | jsonl hop 2 | jsonl hop 3 | log hop 1 | log hop 2 | log hop 3 | prose hop 1 | prose hop 2 | prose hop 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.0% | 53.4% | 53.3% | 0.4% | 52.0% | 52.1% | 0.0% | 57.0% | 57.0% | 0.0% | 51.3% | 51.3% |
+| trim-1 `Score` | 0.3% | 18.0% | 27.9% | 0.7% | 57.4% | 43.4% | 2.6% | 48.5% | 57.3% | 0.7% | 16.5% | 38.7% |
+| trim-2 `Score` | 2.7% | 6.4% | 27.6% | 2.6% | 57.2% | 54.1% | 2.4% | 24.2% | 72.9% | 2.9% | 20.7% | 65.8% |
+
 ### By lexical overlap with the query
 
 Evidence lines kept, over cases the method compressed.
@@ -435,6 +539,34 @@ Share of evidence lines kept, by hop position, over cases the method compressed.
 | trim2/aggressive | 81.3 [67.3, 93.7] | 70.8 [55.8, 84.6] | 71.7 [55.0, 85.8] | 24.6 [10.0, 42.1] |
 | trim2/max | 67.0 [51.0, 81.3] | 56.2 [37.1, 75.0] | 58.3 [41.7, 74.2] | 28.3 [15.0, 43.3] |
 | trim2/smart_max | 67.3 [51.0, 82.0] | 56.2 [37.5, 74.2] | 60.0 [41.7, 76.7] | 27.5 [13.8, 42.5] |
+
+### By hop, paired
+
+Evidence lines kept by hop, on cases both versions compressed at the same point name. Δ is trim-2 minus trim-1 in points.
+
+| Point | Cases | Hop 1: trim-1 / trim-2 / Δ | Hop 2: trim-1 / trim-2 / Δ | Hop 3: trim-1 / trim-2 / Δ |
+|---|---:|---:|---:|---:|
+| conservative | 150 | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 100.0 / 100.0 / +0.0 [+0.0, +0.0] | 100.0 / 100.0 / +0.0 [+0.0, +0.0] |
+| balanced | 176 | 100.0 / 94.9 / -5.1 [-13.5, -0.5] | 100.0 / 95.8 / -4.2 [-10.7, -0.6] | 100.0 / 97.2 / -2.8 [-8.1, +0.0] |
+| aggressive | 285 | 97.9 / 81.0 / -16.8 [-31.9, -3.5] | 100.0 / 72.5 / -27.5 [-42.4, -14.1] | 100.0 / 73.5 / -26.5 [-42.1, -12.6] |
+
+### Where evidence lines rank, by hop
+
+Rank of each evidence line among all lines of its case under each scorer, over all cases. Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, so a line tied with most of the context sits near 50%).
+
+| Scorer | Hop 1: in top 5% / median rank | Hop 2: in top 5% / median rank | Hop 3: in top 5% / median rank |
+|---|---:|---:|---:|
+| BM25 | 100.0 [100.0, 100.0] / 0.1% | 100.0 [100.0, 100.0] / 0.1% | 100.0 [100.0, 100.0] / 0.0% |
+| trim-1 `Score` | 94.7 [91.0, 97.7] / 0.4% | 96.7 [93.8, 99.2] / 0.1% | 97.5 [95.0, 100.0] / 0.1% |
+| trim-2 `Score` | 75.7 [63.0, 86.7] / 2.0% | 82.5 [72.9, 90.4] / 1.6% | 74.2 [60.8, 87.5] / 2.1% |
+
+Median rank by carrier format (lower is better):
+
+| Scorer | code hop 1 | code hop 2 | code hop 3 | jsonl hop 1 | jsonl hop 2 | jsonl hop 3 | log hop 1 | log hop 2 | log hop 3 | prose hop 1 | prose hop 2 | prose hop 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 0.1% | 0.0% | 0.0% | 0.5% | 0.7% | 0.8% | 0.0% | 0.1% | 0.1% | 0.1% | 0.0% | 0.0% |
+| trim-1 `Score` | 0.2% | 0.1% | 0.1% | 0.8% | 0.5% | 1.6% | 1.5% | 1.5% | 0.1% | 0.1% | 0.0% | 0.0% |
+| trim-2 `Score` | 1.8% | 0.6% | 2.2% | 2.3% | 1.9% | 1.2% | 1.7% | 2.6% | 2.1% | 2.2% | 1.6% | 3.1% |
 
 ### By lexical overlap with the query
 
@@ -537,4 +669,21 @@ Same filler, same positions, same entities; only the hop 2 and hop 3 lines diffe
 
 ## Latency
 
-Latency was not measured.
+Machine: Apple M4 (Darwin arm64). One call at a time, one warm-up call, median of 5 timed calls per case; 40 cases per suite. Wall time of `trim.Compress` in process; Go process start-up is not included.
+
+| Suite | trim1/conservative | trim1/balanced | trim1/aggressive | trim2/conservative | trim2/balanced | trim2/aggressive | trim2/max | trim2/smart_max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| hotpotqa | 11.2 / 16.3 | 11.0 / 16.1 | 11.1 / 16.0 | 35.7 / 51.8 | 35.5 / 51.5 | 35.8 / 51.2 | 35.8 / 51.6 | 36.2 / 51.4 |
+| musique | 8.4 / 13.2 | 8.2 / 13.2 | 8.3 / 13.1 | 24.8 / 38.3 | 24.6 / 38.3 | 24.7 / 38.4 | 24.6 / 38.1 | 24.9 / 38.2 |
+| haystack_gap | 15.6 / 28.0 | 15.7 / 27.9 | 15.7 / 27.9 | 78.2 / 123.5 | 76.3 / 123.4 | 75.9 / 123.9 | 75.9 / 123.5 | 77.7 / 123.6 |
+| haystack_control | 12.3 / 27.1 | 12.3 / 26.9 | 12.2 / 26.8 | 65.3 / 109.8 | 65.7 / 109.9 | 64.4 / 110.3 | 63.8 / 110.1 | 65.2 / 110.1 |
+| haystack_dense_gap | 18.0 / 30.0 | 17.9 / 29.4 | 17.9 / 30.4 | 79.4 / 117.8 | 77.0 / 120.1 | 76.9 / 120.2 | 77.4 / 118.8 | 77.3 / 117.5 |
+| haystack_dense_control | 17.9 / 37.8 | 18.1 / 37.9 | 17.5 / 38.4 | 72.2 / 173.7 | 69.9 / 176.4 | 72.2 / 173.0 | 70.4 / 169.8 | 71.6 / 170.1 |
+
+Cells are p50 / p90 milliseconds per call.
+
+| Input size | Cases | Mean tokens | trim-1 balanced p50 ms | trim-2 balanced p50 ms |
+|---|---:|---:|---:|---:|
+| 0k-15k | 46 | 11828 | 6.9 | 26.3 |
+| 15k-30k | 100 | 22008 | 11.4 | 43.5 |
+| 30k-60k | 94 | 39779 | 18.3 | 85.0 |

@@ -161,6 +161,75 @@ def by_hop(suite, rows):
     return out
 
 
+def hop_paired(suite, rows):
+    """Per hop, on cases both versions compressed at the same point name:
+    each version's evidence-line kept rate and the paired difference."""
+    hops = sorted({e["hop"] for r in rows for e in r["evidence"] if e["hop"] is not None})
+    if not hops:
+        return None
+    out = {}
+    for p in T1:
+        a, b = f"trim1/{p}", f"trim2/{p}"
+        both = [r for r in rows if not r["m"][a]["u"] and not r["m"][b]["u"]]
+        res = {"cases": len(both)}
+        for h in hops:
+            ia, ib, idiff = [], [], []
+            for r in both:
+                ka = [k == "1" for k, e in zip(r["m"][a]["k"], r["evidence"]) if e["hop"] == h]
+                kb = [k == "1" for k, e in zip(r["m"][b]["k"], r["evidence"]) if e["hop"] == h]
+                if ka:
+                    ia.append((r["cluster"], sum(ka), len(ka)))
+                    ib.append((r["cluster"], sum(kb), len(kb)))
+                    idiff.append((r["cluster"], sum(kb) - sum(ka), len(ka)))
+            res[f"hop{h}"] = {"trim1": est(ia, f"{suite}:hp:{p}:{h}:a"), "trim2": est(ib, f"{suite}:hp:{p}:{h}:b"),
+                              "d": est(idiff, f"{suite}:hp:{p}:{h}:d")}
+        out[p] = res
+    return out
+
+
+def md_hop_paired(res):
+    hops = [k for k in next(iter(res.values())) if k.startswith("hop")]
+    lines = ["| Point | Cases | " + " | ".join(f"Hop {h[3:]}: trim-1 / trim-2 / Δ" for h in hops) + " |",
+             "|---|---:|" + "---:|" * len(hops)]
+    for p, r in res.items():
+        cells = [f"{pct(r[h]['trim1'], ci=False)} / {pct(r[h]['trim2'], ci=False)} / {pct(r[h]['d'], True)}" for h in hops]
+        lines.append(f"| {p} | {r['cases']} | " + " | ".join(cells) + " |")
+    return lines
+
+
+TOP = 0.05
+
+
+def rank_by_hop(suite, rows):
+    """Where each evidence line ranks among the case's lines, by scorer and
+    hop: median rank (share of lines scoring higher) and the share of hop
+    lines in the top 5% of lines."""
+    hops = sorted({e["hop"] for r in rows for e in r["evidence"] if e["hop"] is not None})
+    if not hops or "rank" not in rows[0]:
+        return None
+    out = {}
+    for scorer in ("bm25", "trim1", "trim2"):
+        res = {}
+        for h in hops:
+            vals, items = [], []
+            for r in rows:
+                rk = [x for x, e in zip(r["rank"][scorer], r["evidence"]) if e["hop"] == h]
+                if rk:
+                    vals += rk
+                    items.append((r["cluster"], sum(x < TOP for x in rk), len(rk)))
+            res[f"hop{h}"] = {"median_rank": r4(statistics.median(vals)),
+                              "top5": est(items, f"{suite}:rank:{scorer}:hop{h}")}
+        out[scorer] = res
+    fmts = sorted({r["meta"].get("format") for r in rows if r["meta"].get("format")})
+    if fmts:
+        out["median_rank_by_format"] = {
+            scorer: {fmt: {f"hop{h}": r4(statistics.median(
+                [x for r in rows if r["meta"]["format"] == fmt for x, e in zip(r["rank"][scorer], r["evidence"]) if e["hop"] == h]))
+                for h in hops} for fmt in fmts}
+            for scorer in ("bm25", "trim1", "trim2")}
+    return out
+
+
 def by_overlap(suite, rows):
     out = {}
     for name in TRIM:
@@ -309,6 +378,26 @@ def md_hop(res):
     return lines
 
 
+def md_rank(res):
+    by_fmt = res.get("median_rank_by_format")
+    res = {k: v for k, v in res.items() if k != "median_rank_by_format"}
+    hops = list(next(iter(res.values())).keys())
+    lines = ["| Scorer | " + " | ".join(f"Hop {h[3:]}: in top 5% / median rank" for h in hops) + " |",
+             "|---|" + "---:|" * len(hops)]
+    names = {"bm25": "BM25", "trim1": "trim-1 `Score`", "trim2": "trim-2 `Score`"}
+    for scorer, r in res.items():
+        cells = [f"{pct(r[h]['top5'])} / {100 * r[h]['median_rank']:.1f}%" for h in hops]
+        lines.append(f"| {names[scorer]} | " + " | ".join(cells) + " |")
+    if by_fmt:
+        fmts = list(by_fmt["bm25"].keys())
+        lines += ["", "Median rank by carrier format (lower is better):", "",
+                  "| Scorer | " + " | ".join(f"{f} hop {h[3:]}" for f in fmts for h in hops) + " |",
+                  "|---|" + "---:|" * (len(fmts) * len(hops))]
+        for scorer, r in by_fmt.items():
+            lines.append(f"| {names[scorer]} | " + " | ".join(f"{100 * r[f][h]:.1f}%" for f in fmts for h in hops) + " |")
+    return lines
+
+
 def md_overlap(res):
     lines = ["| Method | Lines sharing a query word | Lines sharing no query word |", "|---|---:|---:|"]
     for name, r in res.items():
@@ -432,6 +521,19 @@ def main() -> None:
         if hop:
             md += ["", "### By hop", "", "Share of evidence lines kept, by hop position, over cases the method compressed. "
                    "Last column: share of compressed multi-hop cases that kept every hop-1 line but lost a later one.", ""] + md_hop(hop)
+        hp = hop_paired(suite, rows)
+        if hp:
+            s["hop_paired"] = hp
+            md += ["", "### By hop, paired", "",
+                   "Evidence lines kept by hop, on cases both versions compressed at the same point name. "
+                   "Δ is trim-2 minus trim-1 in points.", ""] + md_hop_paired(hp)
+        rk = rank_by_hop(suite, rows)
+        if rk:
+            s["rank_by_hop"] = rk
+            md += ["", "### Where evidence lines rank, by hop", "",
+                   "Rank of each evidence line among all lines of its case under each scorer, over all cases. "
+                   "Median rank is the line's mid-rank as a share of the case's lines (0% is the top line; ties are split, "
+                   "so a line tied with most of the context sits near 50%).", ""] + md_rank(rk)
         md += ["", "### By lexical overlap with the query", "", "Evidence lines kept, over cases the method compressed.", ""] + md_overlap(s["by_overlap"])
         if suite.startswith("haystack"):
             md += ["", "### By carrier format", ""] + md_format(s["by_format"])
