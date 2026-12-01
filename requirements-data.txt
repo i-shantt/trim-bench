@@ -1,0 +1,2 @@
+# Only needed to build the HotpotQA suite from the parquet file.
+pyarrow==26.0.1
