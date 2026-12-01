@@ -12,6 +12,9 @@ included), and which evidence lines survived. Methods:
                                  without Compress's selection rules) under
                                  the same budget as bm25/<f>
 
+It also records, per evidence line, its mid-rank under BM25 and under each
+model's trim.Score (share of lines that score higher, ties split).
+
 Output: results/raw/cases/<suite>.jsonl, one line per case.
 """
 
@@ -35,6 +38,20 @@ def _entry(lines, keep, evidence, unchanged=False, reason=""):
         "t": text.count_tokens(out),
         "k": "".join("1" if keep[e["line"]] else "0" for e in evidence),
     }, out
+
+
+def _ranks(scores: list[float], evidence: list[dict]) -> list[float]:
+    """Per evidence line: its mid-rank as a share of the case's lines, i.e.
+    (lines scoring higher + half the other lines with the same score) / n.
+    0 is the top line; a line tied with most of the context sits near 0.5."""
+    n = len(scores)
+    out = []
+    for e in evidence:
+        v = scores[e["line"]]
+        higher = sum(1 for s in scores if s > v)
+        ties = sum(1 for s in scores if s == v) - 1
+        out.append(round((higher + 0.5 * ties) / n, 4))
+    return out
 
 
 def case_metrics(case: dict, runs: dict, model_scores: dict) -> dict:
@@ -61,9 +78,13 @@ def case_metrics(case: dict, runs: dict, model_scores: dict) -> dict:
             if len(sc) != len(lines):
                 raise ValueError(f"{case['id']} {version}: score count mismatch")
             m[f"score:{version}/{f}"], _ = _entry(lines, baselines.select_budget(sc, line_tokens, budget), ev)
+    ranks = {"bm25": _ranks(scores, ev)}
+    for version, sc in sorted(model_scores.items()):
+        ranks[version] = _ranks(sc, ev)
     return {
         "id": case["id"],
         "cluster": case["cluster"],
+        "rank": ranks,
         "tokens": case["meta"]["tokens"],
         "lines": len(lines),
         "meta": {k: v for k, v in case["meta"].items() if k in ("type", "format", "template", "hops", "level")},
