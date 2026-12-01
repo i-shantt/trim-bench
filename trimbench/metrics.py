@@ -40,6 +40,57 @@ def _entry(lines, keep, evidence, unchanged=False, reason=""):
     }, out
 
 
+LEVELS = ("ERROR", "WARN", "INFO", "DEBUG")
+
+
+def _is_hex(c: str) -> bool:
+    return c in "0123456789abcdefABCDEF"
+
+
+def trim2_template(s: str) -> str:
+    """Python port of trim-2's template() (features.go at d5f6dd1): digit runs
+    (with hex, '.', ':') become '0', hex runs of 8+ become '0', letters are
+    lowercased. Words, including entity names, are kept."""
+    out = []
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c.isascii() and c.isdigit():
+            while i < len(s) and (_is_hex(s[i]) or s[i] in ".:"):
+                i += 1
+            out.append("0")
+            continue
+        if _is_hex(c):
+            j = i
+            while j < len(s) and _is_hex(s[j]):
+                j += 1
+            if j - i >= 8:
+                out.append("0")
+                i = j
+                continue
+        out.append(c.lower() if "A" <= c <= "Z" else c)
+        i += 1
+    return "".join(out)
+
+
+def log_stats(lines: list[str], masks: dict) -> dict:
+    """For log cases: per level, line count and lines kept by each method;
+    and how many WARN lines have a trim-2 template seen at most twice."""
+    level = [ln.split(" ")[1] if " " in ln else "" for ln in lines]
+    out = {"levels": {}}
+    for lv in LEVELS:
+        idx = [i for i, x in enumerate(level) if x == lv]
+        out["levels"][lv] = {"lines": len(idx), "kept": {m: sum(1 for i in idx if keep[i]) for m, keep in sorted(masks.items())}}
+    tmpl = [trim2_template(ln.strip()) for ln in lines]
+    count: dict = {}
+    for t in tmpl:
+        count[t] = count.get(t, 0) + 1
+    warn = [i for i, x in enumerate(level) if x == "WARN"]
+    out["warn_lines"] = len(warn)
+    out["warn_rare_template"] = sum(1 for i in warn if count[tmpl[i]] <= 2)
+    return out
+
+
 def _ranks(scores: list[float], evidence: list[dict]) -> list[float]:
     """Per evidence line: its mid-rank as a share of the case's lines, i.e.
     (lines scoring higher + half the other lines with the same score) / n.
@@ -60,10 +111,12 @@ def case_metrics(case: dict, runs: dict, model_scores: dict) -> dict:
     line_tokens = text.count_tokens_many([ln + "\n" for ln in lines])
     scores = baselines.bm25_scores(lines, case["query"])
     m = {}
+    masks = {}
     for name, r in sorted(runs.items()):
         if r["n_lines"] != len(lines):
             raise ValueError(f"{case['id']} {name}: line count mismatch")
         keep = text.ranges_to_mask(r["kept"], len(lines))
+        masks[name] = keep
         m[name], out = _entry(lines, keep, ev, r["unchanged"], r["reason"])
         if text.sha256(out) != r["out_sha256"]:
             raise ValueError(f"{case['id']} {name}: re-rendered output does not match trim's output")
@@ -81,16 +134,19 @@ def case_metrics(case: dict, runs: dict, model_scores: dict) -> dict:
     ranks = {"bm25": _ranks(scores, ev)}
     for version, sc in sorted(model_scores.items()):
         ranks[version] = _ranks(sc, ev)
-    return {
+    row = {
         "id": case["id"],
         "cluster": case["cluster"],
         "rank": ranks,
         "tokens": case["meta"]["tokens"],
         "lines": len(lines),
-        "meta": {k: v for k, v in case["meta"].items() if k in ("type", "format", "template", "hops", "level")},
+        "meta": {k: v for k, v in case["meta"].items() if k in ("type", "format", "template", "hops", "level", "decoys")},
         "evidence": [{"hop": e["hop"], "overlap": e["overlap"]} for e in ev],
         "m": m,
     }
+    if case["meta"].get("format") == "log":
+        row["log"] = log_stats(lines, masks)
+    return row
 
 
 def _job(args):
