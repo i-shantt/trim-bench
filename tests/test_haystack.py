@@ -39,6 +39,13 @@ class HaystackTest(unittest.TestCase):
             self.assertEqual(diff, later)
             self.assertEqual([e["line"] for e in gap["evidence"]], [e["line"] for e in ctrl["evidence"]])
 
+    def test_filler_never_names_chain_entities(self):
+        # build_case raises if any non-hop line names E1..E3. These two cases
+        # had a decoy naming the chain's city before the guard was added.
+        tpl = next(t for t in haystack.TEMPLATES if t["name"] == "employer")
+        for k in (9, 11):
+            haystack.build_case(tpl, k, haystack.HOP_COUNTS[k], "2026-12-01")
+
     def test_hops_are_spread_out(self):
         for gap, _ in self.pairs:
             pos = sorted(e["line"] for e in gap["evidence"])

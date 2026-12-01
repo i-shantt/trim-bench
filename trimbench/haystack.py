@@ -535,7 +535,12 @@ def build_case(tpl: dict, k: int, hops: int, seed: str, variant: str = "main") -
     # decoys: lines that mention E0, spread over the filler
     n_decoys = rng.randint(3, 12)
     for _ in range(n_decoys):
-        d = _sub(rng.choice(tpl["decoys"]), {**_ents(rng), tpl["anchor"]: chain["anchor"]})
+        for _ in range(1000):
+            d = _sub(rng.choice(tpl["decoys"]), {**_ents(rng), tpl["anchor"]: chain["anchor"]})
+            if not any(_mentions(d, v) for v in chain["links"]):
+                break
+        else:
+            raise RuntimeError("could not draw a decoy")
         pos = rng.randint(1, len(blocks) - 1)
         if fmt in ("log", "jsonl"):
             blocks.insert(pos, [d])
@@ -547,6 +552,9 @@ def build_case(tpl: dict, k: int, hops: int, seed: str, variant: str = "main") -
             if b[0].startswith("def "):
                 b.insert(rng.randint(1, len(b) - 1), d)
     filler = [ln for b in blocks for ln in b]
+    for ln in filler:
+        if any(_mentions(ln, v) for v in chain["links"]):
+            raise RuntimeError(f"{cid}: a filler line names a chain entity: {ln}")
     # allowed insertion points: before a non-blank line inside prose
     # paragraphs, at block starts in code, anywhere in logs and JSONL
     starts, i = set(), 0
