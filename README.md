@@ -201,7 +201,7 @@ manifest of per-case SHA-256 hashes in [manifests/](manifests/).
   in the report and agree in direction with the main suite.
 
 One design change came after seeing results. My first haystack build used
-half hop-shaped filler, which made about 45% of log lines WARN or ERROR. trim-2
+half hop-shaped filler, which made roughly 40% of log lines WARN or ERROR. trim-2
 keeps most WARN and ERROR lines in logs, so that mix was unrealistic and hard
 on it. I lowered the share to 10% for the main suite and kept the heavy mix as
 the dense variant, so both are reported.
