@@ -76,8 +76,11 @@ Both differences have intervals about 50 points wide that span zero.
 
 At `conservative`, on the 134 cases both compressed, hop 2 goes from 66.4%
 to 80.4% (+14.0 [−6.7, +33.9]). On those same cases trim-2 also cuts 20.3
-points fewer tokens [0.3, 35.0]. Keeping more lines keeps more hops, so this
-is not evidence that the propagation features work better.
+points fewer tokens [0.3, 35.0]. On the 104 cases both versions compressed
+in both the gap and control variants at `conservative`, trim-2 keeps all
+hops in 65.4% of gap cases against 48.1% for trim-1, with both at 100% on
+the control. Keeping more lines keeps more hops, so neither number is
+evidence that the propagation features work better.
 
 The control variant gives a paired view. It has the same filler, positions
 and entities; only hops 2 and 3 change, so that they also name the query's
