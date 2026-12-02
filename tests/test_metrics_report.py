@@ -111,3 +111,8 @@ class ExtrasTest(unittest.TestCase):
                 report.README = old
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.read(), f"a\n{report.START}\n| x |\n{report.END}\nb\n")
+
+    def test_interp(self):
+        self.assertAlmostEqual(report._interp([0.9, 0.95], [0.4, 0.2], 0.925), 0.3)
+        self.assertAlmostEqual(report._interp([0.95, 0.9], [0.2, 0.4], 0.9), 0.4)
+        self.assertIsNone(report._interp([0.9, 0.95], [0.4, 0.2], 0.97))

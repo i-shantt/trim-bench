@@ -17,8 +17,10 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"reflect"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -110,15 +112,45 @@ func main() {
 	}
 }
 
+// options maps a point name to Compress options. "name@s" means the named
+// point's Policy with Lambda multiplied by s (trim-2 only), used to trace a
+// cut-vs-evidence curve around a point.
+func options(point string) (trim.Options, string, error) {
+	name, scale, ok := strings.Cut(point, "@")
+	if !ok {
+		return trim.Options{Point: point}, point, nil
+	}
+	s, err := strconv.ParseFloat(scale, 64)
+	if err != nil {
+		return trim.Options{}, "", fmt.Errorf("bad point %q", point)
+	}
+	p, found := trim.Points[name]
+	if !found {
+		return trim.Options{}, "", fmt.Errorf("unknown point %q", name)
+	}
+	// Set Lambda by name: trim-1's Policy has no such field, and the same source
+	// builds against both versions.
+	f := reflect.ValueOf(&p).Elem().FieldByName("Lambda")
+	if !f.IsValid() || f.Kind() != reflect.Float64 {
+		return trim.Options{}, "", fmt.Errorf("point %q: this trim version has no Lambda", point)
+	}
+	f.SetFloat(f.Float() * s)
+	return trim.Options{Policy: &p}, "custom", nil
+}
+
 func run(c input, point string, repeat int) (record, error) {
 	r := record{ID: c.ID, Point: point, NLines: strings.Count(c.Context, "\n") + 1}
+	opts, wantPoint, err := options(point)
+	if err != nil {
+		return r, err
+	}
 	var res trim.Result
 	if repeat > 1 {
-		trim.Compress(c.Context, c.Query, trim.Options{Point: point})
+		trim.Compress(c.Context, c.Query, opts)
 	}
 	for i := 0; i < repeat; i++ {
 		t0 := time.Now()
-		res = trim.Compress(c.Context, c.Query, trim.Options{Point: point})
+		res = trim.Compress(c.Context, c.Query, opts)
 		r.NSAll = append(r.NSAll, time.Since(t0).Nanoseconds())
 	}
 	r.NS = median(r.NSAll)
@@ -126,7 +158,7 @@ func run(c input, point string, repeat int) (record, error) {
 		r.NSAll = nil
 	}
 	r.Unchanged, r.Reason = res.Unchanged, res.Reason
-	if res.Point != point {
+	if res.Point != wantPoint {
 		return r, fmt.Errorf("asked for point %q, got %q", point, res.Point)
 	}
 	kept, err := align.Kept(c.Context, res.Output)

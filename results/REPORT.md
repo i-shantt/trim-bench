@@ -12,7 +12,7 @@ Same cases for both versions: cases each version compressed at the point named. 
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | HotpotQA, 8k-32k tokens | `balanced` | 293 of 300 | 93.9% | 96.2% | +2.4 [+0.0, +5.1] | 87.0% | 89.9% | +2.9 [+2.2, +3.7] | 0 / 7 |
 | MuSiQue, 8k-32k tokens | `balanced` | 295 of 300 | 59.7% | 29.1% | -30.5 [-35.9, -24.8] | 77.1% | 92.7% | +15.6 [+13.9, +17.2] | 1 / 5 |
-| MuSiQue, closest cuts | `aggressive` | 295 of 300 | 29.5% | 23.1% | -6.4 [-11.9, -1.4] | 91.5% | 94.1% | +2.6 [+2.1, +3.2] | 0 / 5 |
+| MuSiQue, nearest named points (not matched) | `aggressive` | 295 of 300 | 29.5% | 23.1% | -6.4 [-11.9, -1.4] | 91.5% | 94.1% | +2.6 [+2.1, +3.2] | 0 / 5 |
 | Haystack, later hops share no query word | `balanced` | 182 of 300 | 54.4% | 56.0% | +1.7 [-18.5, +20.1] | 65.5% | 57.7% | -7.8 [-25.7, +13.8] | 117 / 1 |
 | Haystack control, every hop names the query entity | `balanced` | 190 of 300 | 100.0% | 92.1% | -7.9 [-15.2, -2.5] | 70.4% | 63.8% | -6.6 [-20.5, +12.2] | 109 / 1 |
 
@@ -152,6 +152,29 @@ Rank of each evidence line among all lines of its case under each scorer, over a
 | BM25 | 86.1 [82.2, 89.8] / 1.1% | 51.0 [45.3, 56.7] / 4.9% | 61.6 [54.2, 68.9] / 3.4% | 66.7 [54.0, 77.8] / 2.7% |
 | trim-1 `Score` | 94.4 [91.9, 96.7] / 0.0% | 69.3 [64.0, 74.3] / 2.6% | 71.8 [64.4, 78.0] / 1.8% | 69.8 [58.7, 81.0] / 2.0% |
 | trim-2 `Score` | 95.3 [93.0, 97.4] / 0.0% | 68.3 [62.7, 73.7] / 2.8% | 70.6 [63.8, 76.8] / 2.2% | 73.0 [61.9, 84.1] / 1.8% |
+
+### Matched cut, and selection against ranking
+
+trim-1 `aggressive` on the 295 cases every run compressed: cut 91.5%, all evidence kept 29.5%. trim-2 `balanced` with Lambda scaled:
+
+| trim-2 run | Cut | All evidence kept |
+|---|---:|---:|
+| `balanced@0.6` | 90.5% | 35.2% |
+| `balanced@0.8` | 91.8% | 30.9% |
+| `balanced` | 92.7% | 29.1% |
+| `balanced@1.25` | 93.6% | 24.4% |
+| `balanced@1.6` | 94.6% | 21.4% |
+
+Interpolated at trim-1's cut, trim-2 keeps all evidence in 31.9% of cases: +2.5 [-2.4, +7.6] points against trim-1.
+
+Selection against ranking: Compress against lines taken greedily by trim-2's raw `Score` under the same kept-line budget, on the cases each point compressed. The last columns count evidence lines Compress dropped, and how many of them the raw `Score` already ranked outside that budget.
+
+| Point | Cases | Compress cut | Compress kept | Greedy by `Score` kept | Δ (greedy − Compress) | Dropped lines | Outside the budget under `Score` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `conservative` | 295 | 89.6% | 38.3 | 40.7 | +2.4 [+0.7, +4.4] | 245 | 227 (by hop: 1: 18, 2: 121, 3: 66, 4: 22) |
+| `balanced` | 295 | 92.7% | 29.1 | 30.5 | +1.4 [+0.3, +3.0] | 314 | 298 (by hop: 1: 27, 2: 153, 3: 88, 4: 30) |
+| `aggressive` | 295 | 94.1% | 23.1 | 25.4 | +2.4 [+0.7, +4.1] | 352 | 334 (by hop: 1: 37, 2: 169, 3: 96, 4: 32) |
+| `max` | 295 | 95.4% | 18.0 | 20.0 | +2.0 [+0.3, +4.1] | 396 | 374 (by hop: 1: 45, 2: 185, 3: 110, 4: 34) |
 
 ### By lexical overlap with the query
 

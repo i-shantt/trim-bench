@@ -7,6 +7,9 @@ included), and which evidence lines survived. Methods:
   trim1/<point>, trim2/<point>   the trim runs in results/raw/runs
   bm25@<trim run>                BM25 lines under that run's kept-line token
                                  budget (only where the run compressed)
+  score@<trim run>               lines ranked by that version's trim.Score
+                                 under the same budget (the run's selection
+                                 replaced by greedy ranking)
   bm25/<f>                       BM25 lines under f x the case's line tokens
   score:<version>/<f>            lines ranked by trim.Score (the model alone,
                                  without Compress's selection rules) under
@@ -123,6 +126,9 @@ def case_metrics(case: dict, runs: dict, model_scores: dict) -> dict:
         if not r["unchanged"]:
             budget = sum(t for t, k in zip(line_tokens, keep) if k)
             m["bm25@" + name], _ = _entry(lines, baselines.select_budget(scores, line_tokens, budget), ev)
+            version = name.split("/")[0]
+            if version in model_scores:
+                m["score@" + name], _ = _entry(lines, baselines.select_budget(model_scores[version], line_tokens, budget), ev)
     total = sum(line_tokens)
     for f in FRACTIONS:
         budget = int(f * total)
@@ -170,9 +176,16 @@ def compute(suite: str, workers: int = 8) -> list[dict]:
         return list(ex.map(_job, jobs, chunksize=4))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--suites", default="", help="comma-separated subset of suites (default: all)")
+    only = set(ap.parse_args(argv).suites.split(",")) - {""}
     os.makedirs(CASE_DIR, exist_ok=True)
     for suite in run.SUITES:
+        if only and suite not in only:
+            continue
         rows = compute(suite)
         with open(os.path.join(CASE_DIR, f"{suite}.jsonl"), "w", encoding="utf-8") as f:
             for r in rows:

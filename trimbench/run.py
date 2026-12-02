@@ -37,6 +37,9 @@ POINTS = {
     "trim1": ("conservative", "balanced", "aggressive"),
     "trim2": ("conservative", "balanced", "aggressive", "max", "smart_max"),
 }
+# Extra trim-2 points on MuSiQue: `balanced` with Lambda scaled, to trace a
+# cut-vs-evidence curve so trim-2 can be compared with trim-1 at trim-1's cut.
+EXTRA_POINTS = {"musique": {"trim2": ("balanced@0.6", "balanced@0.8", "balanced@1.25", "balanced@1.6")}}
 COMMITS = {
     "trim1": "8c1ea7c26f0daf16dfa0644b2132a7c7cf81c869",
     "trim2": "d5f6dd1c47e2e26a6abe12cd38cb326e44bc0624",
@@ -77,11 +80,17 @@ def run_path(suite: str, version: str) -> str:
     return os.path.join(RUN_DIR, f"{suite}.{version}.jsonl.gz")
 
 
-def run_all(out_dir: str = RUN_DIR) -> None:
+def points_for(suite: str, version: str) -> tuple:
+    return POINTS[version] + EXTRA_POINTS.get(suite, {}).get(version, ())
+
+
+def run_all(out_dir: str = RUN_DIR, only: set | None = None) -> None:
     os.makedirs(out_dir, exist_ok=True)
     for suite in SUITES:
-        for version, points in POINTS.items():
-            rows = run_harness(version, S.suite_path(suite), points)
+        if only and suite not in only:
+            continue
+        for version in POINTS:
+            rows = run_harness(version, S.suite_path(suite), points_for(suite, version))
             for r in rows:
                 del r["ns"]
             path = os.path.join(out_dir, f"{suite}.{version}.jsonl.gz")
@@ -149,13 +158,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--latency", action="store_true")
     ap.add_argument("--scores", action="store_true")
     ap.add_argument("--out-dir", default=RUN_DIR)
+    ap.add_argument("--suites", default="", help="comma-separated subset of suites (default: all)")
     args = ap.parse_args(argv)
     if args.latency:
         run_latency()
     elif args.scores:
         run_scores()
     else:
-        run_all(args.out_dir)
+        run_all(args.out_dir, set(args.suites.split(",")) - {""} or None)
 
 
 if __name__ == "__main__":
